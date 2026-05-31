@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Nouveau Client - BDA{% endblock %}
+{% block page_title %}Nouveau Client{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Informations du client</h5>
+            </div>
+            <div class="card-body">
+                {{ form_start(form) }}
+                    <div class="mb-3">
+                        {{ form_label(form.numeroCompte) }}
+                        {{ form_widget(form.numeroCompte) }}
+                        {{ form_errors(form.numeroCompte) }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form_label(form.nomclient) }}
+                        {{ form_widget(form.nomclient) }}
+                        {{ form_errors(form.nomclient) }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form_label(form.solde) }}
+                        {{ form_widget(form.solde) }}
+                        {{ form_errors(form.solde) }}
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ path('app_client_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

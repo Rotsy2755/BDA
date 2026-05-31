@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Clients - BDA{% endblock %}
+{% block page_title %}Liste des Clients{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="m-0">Gestion des clients</h4>
+    <a href="{{ path('app_client_new') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau Client
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover m-0">
+                <thead>
+                    <tr>
+                        <th>N° Compte</th>
+                        <th>Nom</th>
+                        <th>Solde(€)</th>
+                        <th>Nb Retraits</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for client in clients %}
+                        <tr>
+                            <td><span class="badge bg-secondary">{{ client.numeroCompte }}</span></td>
+                            <td>{{ client.nomclient }}</td>
+                            <td><span class="text-success">{{ client.solde|number_format(2, ',', ' ') }} (€)</span></td>
+                            <td><span class="badge bg-info">{{ client.retraits|length }}</span></td>
+                            <td class="text-end">
+                                <a href="{{ path('app_client_show', {'numeroCompte': client.numeroCompte}) }}" class="btn btn-sm btn-info" title="Voir">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{{ path('app_client_edit', {'numeroCompte': client.numeroCompte}) }}" class="btn btn-sm btn-warning" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="post" action="{{ path('app_client_delete', {'numeroCompte': client.numeroCompte}) }}" style="display: inline-block;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce client ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ client.numeroCompte) }}">
+                                    <button class="btn btn-sm btn-danger" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-secondary">
+                                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                Aucun client trouvé
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

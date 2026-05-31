@@ -1,0 +1,134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de Bord - BDA{% endblock %}
+{% block page_title %}Tableau de Bord{% endblock %}
+
+{% block body %}
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="dashboard-card">
+            <div class="card-header-flex">
+                <div>
+                    <div class="card-subtitle">Total Factures</div>
+                    <div class="stat-value">{{ total_factures }}</div>
+                </div>
+                <div class="icon-box" style="background: rgba(59, 130, 246, 0.1); padding: 12px; border-radius: 10px;">
+                    <i class="fas fa-file-invoice" style="color: var(--accent-blue); font-size: 24px;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if is_granted('ROLE_ADMIN') %}
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-header-flex">
+                    <div>
+                        <div class="card-subtitle">Insertions</div>
+                        <div class="stat-value text-success">{{ statistics.insertions }}</div>
+                    </div>
+                    <div class="icon-box" style="background: rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 10px;">
+                        <i class="fas fa-plus-circle" style="color: var(--accent-success); font-size: 24px;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-header-flex">
+                    <div>
+                        <div class="card-subtitle">Modifications</div>
+                        <div class="stat-value text-warning">{{ statistics.modifications }}</div>
+                    </div>
+                    <div class="icon-box" style="background: rgba(245, 158, 11, 0.1); padding: 12px; border-radius: 10px;">
+                        <i class="fas fa-edit" style="color: var(--accent-warning); font-size: 24px;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="dashboard-card">
+                <div class="card-header-flex">
+                    <div>
+                        <div class="card-subtitle">Suppressions</div>
+                        <div class="stat-value text-danger">{{ statistics.suppressions }}</div>
+                    </div>
+                    <div class="icon-box" style="background: rgba(239, 68, 68, 0.1); padding: 12px; border-radius: 10px;">
+                        <i class="fas fa-trash-alt" style="color: var(--accent-danger); font-size: 24px;"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Pour les utilisateurs standards: Actions rapides -->
+        <div class="col-md-9">
+            <div class="dashboard-card">
+                <div class="card-header-flex">
+                    <h5 class="card-title">Actions Rapides</h5>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <a href="{{ path('app_facture_new') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nouvelle facture
+                    </a>
+                    <a href="{{ path('app_facture_index') }}" class="btn btn-outline">
+                        <i class="fas fa-list"></i> Voir les factures
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Quick Actions - Seulement pour Admin -->
+{% if is_granted('ROLE_ADMIN') %}
+<div class="row">
+    <div class="col-md-6">
+        <div class="dashboard-card">
+            <div class="card-header-flex">
+                <h5 class="card-title">Actions Rapides</h5>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <a href="{{ path('app_facture_new') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nouvelle facture
+                </a>
+                <a href="{{ path('app_facture_index') }}" class="btn btn-outline">
+                    <i class="fas fa-list"></i> Voir les factures
+                </a>
+                <a href="{{ path('app_audit_index') }}" class="btn btn-outline">
+                    <i class="fas fa-shield-alt"></i> Consulter l'audit
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="dashboard-card">
+            <div class="card-header-flex">
+                <h5 class="card-title">Dernières Activités</h5>
+            </div>
+            <div class="activity-list">
+                {% set recent_audits = audits|default([])|slice(0, 5) %}
+                {% if recent_audits is empty %}
+                    <p class="text-muted text-center py-3">Aucune activité récente</p>
+                {% else %}
+                    {% for audit in recent_audits %}
+                        <div class="activity-item" style="padding: 12px 0; border-bottom: 1px solid var(--border-color);">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge badge-{{ audit.actionBadgeClass }} me-2">{{ audit.actionLabel }}</span>
+                                    <span class="text-secondary">sur facture #{{ audit.factureId }}</span>
+                                </div>
+                                <small class="text-muted">{{ audit.dateMiseAJour|date('d/m/Y H:i') }}</small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

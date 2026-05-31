@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier Retrait - BDA{% endblock %}
+{% block page_title %}Modifier Retrait{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="m-0">Modifier le retrait #{{ retrait.numeroRetrait }}</h5>
+            </div>
+            <div class="card-body">
+                {{ form_start(form) }}
+                    <div class="mb-3">
+                        {{ form_label(form.numeroCheque) }}
+                        {{ form_widget(form.numeroCheque) }}
+                        {{ form_errors(form.numeroCheque) }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form_label(form.client) }}
+                        {{ form_widget(form.client, {'attr': {'disabled': 'disabled'}}) }}
+                        <small class="form-text text-secondary">Le client ne peut pas être modifié</small>
+                    </div>
+                    <div class="mb-3">
+                        {{ form_label(form.montant) }}
+                        {{ form_widget(form.montant) }}
+                        {{ form_errors(form.montant) }}
+                        <small class="form-text text-secondary">Le solde sera recalculé automatiquement</small>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ path('app_retrait_index') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Retour
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    </div>
+                {{ form_end(form) }}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

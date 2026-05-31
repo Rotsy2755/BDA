@@ -1,0 +1,64 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Retraits - BDA{% endblock %}
+{% block page_title %}Liste des Retraits{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="m-0">Gestion des retraits</h4>
+    <a href="{{ path('app_retrait_new') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nouveau Retrait
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover m-0">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Client</th>
+                        <th>N° Chèque</th>
+                        <th>Montant</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for retrait in retraits %}
+                        <tr>
+                            <td>#{{ retrait.numeroRetrait }}</td>
+                            <td>
+                                <a href="{{ path('app_client_show', {'numeroCompte': retrait.client.numeroCompte}) }}">
+                                    {{ retrait.client.nomclient }}
+                                </a>
+                                <br><small class="text-secondary">{{ retrait.client.numeroCompte }}</small>
+                            </td>
+                            <td>{{ retrait.numeroCheque }}</td>
+                            <td><span class="text-danger">-{{ retrait.montant|number_format(2, ',', ' ') }} (€)</span></td>
+                            <td class="text-end">
+                                <a href="{{ path('app_retrait_edit', {'numeroRetrait': retrait.numeroRetrait}) }}" class="btn btn-sm btn-warning" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="post" action="{{ path('app_retrait_delete', {'numeroRetrait': retrait.numeroRetrait}) }}" style="display: inline-block;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce retrait ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ retrait.numeroRetrait) }}">
+                                    <button class="btn btn-sm btn-danger" title="Supprimer">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-secondary">
+                                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                Aucun retrait trouvé
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

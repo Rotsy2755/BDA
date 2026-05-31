@@ -1,0 +1,131 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Audit - BDA{% endblock %}
+{% block page_title %}Journal d'Audit{% endblock %}
+
+{% block body %}
+<!-- Filtres -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="m-0"><i class="fas fa-filter"></i> Filtres</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Type d'action</label>
+                <select name="type_action" class="form-select">
+                    <option value="">Tous</option>
+                    <option value="INSERT" {{ filters.type_action == 'INSERT' ? 'selected' : '' }}>Insertion</option>
+                    <option value="UPDATE" {{ filters.type_action == 'UPDATE' ? 'selected' : '' }}>Modification</option>
+                    <option value="DELETE" {{ filters.type_action == 'DELETE' ? 'selected' : '' }}>Suppression</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date début</label>
+                <input type="date" name="date_debut" class="form-control" value="{{ filters.date_debut }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Date fin</label>
+                <input type="date" name="date_fin" class="form-control" value="{{ filters.date_fin }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Utilisateur</label>
+                <input type="text" name="utilisateur" class="form-control" placeholder="Rechercher..." value="{{ filters.utilisateur }}">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Rechercher
+                </button>
+                <a href="{{ path('app_audit_index') }}" class="btn btn-secondary">
+                    <i class="fas fa-undo"></i> Réinitialiser
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Tableau d'audit -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="m-0"><i class="fas fa-history"></i> Historique des opérations</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover m-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Type</th>
+                        <th>Date</th>
+                        <th>N° Facture</th>
+                        <th>Nom</th>
+                        <th>Montant Ancien</th>
+                        <th>Montant Nouveau</th>
+                        <th>Utilisateur</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for audit in audits %}
+                        <tr>
+                            <td>#{{ audit.id }}</td>
+                            <td>
+                                <span class="badge badge-{{ audit.actionBadgeClass }}">
+                                    {{ audit.actionLabel }}
+                                </span>
+                            </td>
+                            <td>{{ audit.dateMiseAJour|date('d/m/Y H:i:s') }}</td>
+                            <td>#{{ audit.factureId }}</td>
+                            <td>{{ audit.nom }}</td>
+                            <td>{{ audit.ancienMontant ? audit.ancienMontant|number_format(2, ',', ' ') ~ ' Ar' : '-' }}</td>
+                            <td>{{ audit.montantNouv ? audit.montantNouv|number_format(2, ',', ' ') ~ ' Ar' : '-' }}</td>
+                            <td>{{ audit.user }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-secondary">
+                                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                Aucune entrée d'audit trouvée
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Statistiques -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="m-0"><i class="fas fa-chart-bar"></i> Statistiques</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-value text-success">{{ statistics.insertions }}</div>
+                    <div class="stat-label">Insertions</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-value text-warning">{{ statistics.modifications }}</div>
+                    <div class="stat-label">Modifications</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-value text-danger">{{ statistics.suppressions }}</div>
+                    <div class="stat-label">Suppressions</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card text-center">
+                    <div class="stat-value text-primary">{{ statistics.total }}</div>
+                    <div class="stat-label">Total</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

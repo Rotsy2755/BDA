@@ -1,0 +1,71 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Détail de la Facture{% endblock %}
+{% block page_title %}Détail de la facture{% endblock %}
+
+{% block body %}
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0"><i class="fas fa-file-invoice"></i> {{ facture.nom }}</h5>
+        <a href="{{ path('app_facture_index') }}" class="btn btn-outline btn-sm">
+            <i class="fas fa-arrow-left"></i> Retour
+        </a>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th style="width: 30%;">ID:</th>
+                        <td>#{{ facture.id }}</td>
+                    </tr>
+                    <tr>
+                        <th>Nom:</th>
+                        <td>{{ facture.nom }}</td>
+                    </tr>
+                    <tr>
+                        <th>Date:</th>
+                        <td>{{ facture.dateFacture|date('d/m/Y') }}</td>
+                    </tr>
+                    <tr>
+                        <th>Montant:</th>
+                        <td><strong>{{ facture.montant|number_format(2, ',', ' ') }} Ar</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="d-flex gap-2 mt-4">
+            <a href="{{ path('app_facture_edit', {'id': facture.id}) }}" class="btn btn-warning">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                <i class="fas fa-trash"></i> Supprimer
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Delete -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{{ path('app_facture_delete', {'id': facture.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ facture.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmer la suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Êtes-vous sûr de vouloir supprimer cette facture ?</p>
+                    <p><strong>{{ facture.nom }}</strong> du {{ facture.dateFacture|date('d/m/Y' )}}</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

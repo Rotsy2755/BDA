@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Gestion des Factures{% endblock %}
+{% block page_title %}Factures{% endblock %}
+
+{% block body %}
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="m-0"><i class="fas fa-file-invoice"></i> Liste des factures</h5>
+        {% if is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+            <a href="{{ path('app_facture_new') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Nouvelle facture
+            </a>
+        {% endif %}
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover m-0">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nom</th>
+                        <th>Date</th>
+                        <th>Montant</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for facture in factures %}
+                        <tr>
+                            <td>#{{ facture.id }}</td>
+                            <td>{{ facture.nom }}</td>
+                            <td>{{ facture.dateFacture|date('d/m/Y') }}</td>
+                            <td>{{ facture.montant|number_format(2, ',', ' ') }} Ar</td>
+                            <td>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{{ path('app_facture_show', {'id': facture.id}) }}" class="btn btn-info" title="Voir">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ path('app_facture_edit', {'id': facture.id}) }}" class="btn btn-warning" title="Modifier">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    {% if is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+                                        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ facture.id }}" title="Supprimer">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Modal Delete -->
+                                {% if is_granted('ROLE_USER') and not is_granted('ROLE_ADMIN') %}
+                                <div class="modal fade" id="deleteModal{{ facture.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form method="post" action="{{ path('app_facture_delete', {'id': facture.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ facture.id) }}">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title">Confirmer la suppression</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p>Êtes-vous sûr de vouloir supprimer cette facture ?</p>
+                                                    <p><strong>{{ facture.nom }}</strong> du {{ facture.dateFacture|date('d/m/Y' )}}</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                    <button type="submit" class="btn btn-danger">Supprimer</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-secondary">
+                                <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                Aucune facture trouvée
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

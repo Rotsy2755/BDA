@@ -1,0 +1,89 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ client.nomclient }} - BDA{% endblock %}
+{% block page_title %}Détails du Client{% endblock %}
+
+{% block body %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="m-0">Informations</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td class="text-secondary">N° Compte:</td>
+                        <td class="text-end"><span class="badge bg-secondary">{{ client.numeroCompte }}</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary">Nom:</td>
+                        <td class="text-end">{{ client.nomclient }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary">Solde:</td>
+                        <td class="text-end"><span class="text-success fs-5">{{ client.solde|number_format(2, ',', ' ') }} (€)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary">Retraits:</td>
+                        <td class="text-end"><span class="badge bg-info">{{ client.retraits|length }}</span></td>
+                    </tr>
+                </table>
+                <div class="d-flex gap-2">
+                    <a href="{{ path('app_client_edit', {'numeroCompte': client.numeroCompte}) }}" class="btn btn-warning w-50">
+                        <i class="fas fa-edit"></i> Modifier
+                    </a>
+                    <a href="{{ path('app_client_index') }}" class="btn btn-secondary w-50">
+                        <i class="fas fa-arrow-left"></i> Retour
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="m-0">Historique des Retraits</h5>
+                <a href="{{ path('app_retrait_new', {'client': client.numeroCompte}) }}" class="btn btn-sm btn-primary">
+                    <i class="fas fa-plus"></i> Nouveau Retrait
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover m-0">
+                        <thead>
+                            <tr>
+                                <th>N° Retrait</th>
+                                <th>N° Chèque</th>
+                                <th>Montant</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for retrait in client.retraits %}
+                                <tr>
+                                    <td>#{{ retrait.numeroRetrait }}</td>
+                                    <td>{{ retrait.numeroCheque }}</td>
+                                    <td><span class="text-danger">-{{ retrait.montant|number_format(2, ',', ' ') }} (€)</span></td>
+                                    <td class="text-end">
+                                        <a href="{{ path('app_retrait_edit', {'numeroRetrait': retrait.numeroRetrait}) }}" class="btn btn-sm btn-warning" title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-4 text-secondary">
+                                        <i class="fas fa-inbox fa-2x mb-2"></i><br>
+                                        Aucun retrait pour ce client
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
